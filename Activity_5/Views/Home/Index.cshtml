@@ -1,0 +1,106 @@
+﻿@model List<Activity_5.Models.Student>
+
+<div class="hero">
+    <div class="container">
+        <h1>🎓 Student <span>Management System</span></h1>
+        <p class="lead mt-2">Manage student records easily and efficiently</p>
+    </div>
+</div>
+
+<div class="container my-5">
+
+    <!-- Stats Cards -->
+    <div class="row mb-4 text-center">
+        <div class="col-md-4 mb-3">
+            <div class="card p-4">
+                <h1 class="text-primary fw-bold">@Model.Count</h1>
+                <p class="text-muted mb-0">Total Students</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card p-4">
+                <h1 class="text-success fw-bold">
+                    @Model.Count(s => s.GPA >= 1.0 && s.GPA <= 1.75)
+                </h1>
+                <p class="text-muted mb-0">With Honors</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card p-4">
+                <h1 class="text-warning fw-bold">
+                    @(Model.Count > 0 ? Model.Average(s => s.GPA).ToString("F2") : "0.00")
+                </h1>
+                <p class="text-muted mb-0">Average GPA</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Add -->
+    <div class="card p-4 mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <form method="get" asp-action="Index" class="d-flex gap-2">
+                    <input type="text" name="searchTerm" value="@ViewBag.SearchTerm"
+                           class="form-control" placeholder="Search student by name..." />
+                    <button type="submit" class="btn btn-primary px-4">Search</button>
+                    <a href="/Home/Index" class="btn btn-secondary">Clear</a>
+                </form>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="/Home/Create" class="btn btn-success px-4">+ Add Student</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Students Table -->
+    <div class="card p-4">
+        <h5 class="fw-bold mb-3">Student Records</h5>
+        @if (Model.Count == 0)
+        {
+            <div class="text-center py-5">
+                <h4 class="text-muted">No students found.</h4>
+                <a href="/Home/Create" class="btn btn-success mt-3">Add First Student</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Course</th>
+                            <th>Year</th>
+                            <th>GPA</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var student in Model)
+                        {
+                            <tr>
+                                <td>@student.Id</td>
+                                <td class="fw-bold">@student.Name</td>
+                                <td>@student.Email</td>
+                                <td>@student.Course</td>
+                                <td>@student.Year</td>
+                                <td>
+                                    <span class="badge @(student.GPA <= 1.75 ? "bg-success" : student.GPA <= 2.5 ? "bg-warning text-dark" : "bg-danger")">
+                                        @student.GPA.ToString("F2")
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="/Home/Details/@student.Id" class="btn btn-sm btn-primary">View</a>
+                                    <a href="/Home/Edit/@student.Id" class="btn btn-sm btn-warning">Edit</a>
+                                    <a href="/Home/Delete/@student.Id" class="btn btn-sm btn-danger">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
